@@ -1,19 +1,24 @@
-# Routing for all of artificiallysmart.com. Every project shares the one address,
-# so they share one site block. Copy this file into the server's Caddy sites folder
-# and reload Caddy, which issues the certificate and redirects plain http.
+# Routing for all of artificiallysmart.com: each full app has its own subdomain,
+# and the main address has the home page and the small demos. Copy this file into
+# the server's Caddy sites folder and reload Caddy, which issues the certificates
+# and redirects plain http.
 
 www.artificiallysmart.com {
 	redir https://artificiallysmart.com{uri} permanent
 }
 
+lanepusher.artificiallysmart.com {
+	encode zstd gzip
+	reverse_proxy lane-pusher-web:8787
+}
+
 artificiallysmart.com {
 	encode zstd gzip
 
-	# Lane Pusher doesn't know its path, so Caddy strips it. The game's relative
-	# URLs only resolve when the address ends in a slash.
-	redir /lanepusher /lanepusher/
+	# Lane Pusher's address before it had a subdomain.
+	redir /lanepusher https://lanepusher.artificiallysmart.com/ permanent
 	handle_path /lanepusher/* {
-		reverse_proxy lane-pusher-web:8787
+		redir https://lanepusher.artificiallysmart.com{uri} permanent
 	}
 
 	# claudetestapp already serves the demos at these paths, so they stay as they
@@ -22,9 +27,6 @@ artificiallysmart.com {
 	handle @demos {
 		reverse_proxy claudetestapp-web:8000
 	}
-
-	# Later: the learning app, once it has a container. It serves everything under
-	# /learnme itself, so send /learnme and /learnme/* to it unstripped.
 
 	# Everything else is the home page.
 	handle {
