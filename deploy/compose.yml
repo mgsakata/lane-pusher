@@ -1,0 +1,39 @@
+# Lane Pusher on the server: one container, reached by Caddy as
+# lane-pusher-web:8787 on the shared external `platform` network. No port is
+# published: Docker bypasses the host firewall for published ports, and only
+# Caddy may reach the server for the per-player rate limits to be trustworthy.
+
+# Explicit because Compose would otherwise name the project after this folder,
+# and another app's `up --remove-orphans` could then remove this container.
+name: lane-pusher
+
+services:
+  web:
+    image: lane-pusher
+    build:
+      context: ..
+    container_name: lane-pusher-web
+    restart: unless-stopped
+    init: true
+    networks:
+      - platform
+    volumes:
+      - leaderboard:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  leaderboard:
+
+networks:
+  platform:
+    external: true

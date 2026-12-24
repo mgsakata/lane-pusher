@@ -49,6 +49,9 @@ escalating waves and bosses. Backed by a small global leaderboard service.
   ever matters, is server-side replay validation using the deterministic sim.
 - **`npm start` does not build.** On a host, build and start are separate steps;
   `/api/health` is there for a healthcheck.
+- **The game runs under a path** (`artificiallysmart.com/lanepusher/`), which
+  Caddy strips. Keep every asset and API URL relative; a leading `/` would hit
+  the home page instead. Server setup: `docs/DEPLOY.md`.
 - The leaderboard is one SQLite file, written next to the code by default, which
   **is wiped on every deploy** on an ephemeral filesystem. Point `LEADERBOARD_DB`
   at persistent storage in production; the `-wal`/`-shm` siblings follow it.

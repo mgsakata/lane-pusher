@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+.git
+.claude
+node_modules
+dist
+leaderboard.db*
+**/*.log
+**/.DS_Store
+docs
+deploy

@@ -11,7 +11,9 @@ interface Session {
   keyBytes: Uint8Array;
 }
 
-const API = '/api';
+// Relative to wherever the game is hosted, so it works under a path like
+// /lanepusher/ as well as at the root of a domain.
+const API = `${import.meta.env.BASE_URL}api`;
 
 function toBase64(bytes: Uint8Array): string {
   let s = '';
