@@ -12,6 +12,11 @@ lanepusher.artificiallysmart.com {
 	reverse_proxy lane-pusher-web:8787
 }
 
+learnme.artificiallysmart.com {
+	encode zstd gzip
+	reverse_proxy learnme-web:8000
+}
+
 artificiallysmart.com {
 	encode zstd gzip
 
