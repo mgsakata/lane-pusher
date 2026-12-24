@@ -98,6 +98,13 @@ same pattern works on any host: mount a persistent disk, set `LEADERBOARD_DB` to
 a file on it. Existing scores from the old ephemeral file don't carry over — the
 first deploy on the volume starts fresh, then persists from there on.
 
+### Running behind a proxy
+
+Rate limits are per player, so the server has to see each player's own address.
+That works with no setup on Railway, and behind a reverse proxy such as Caddy on
+the same machine or private network. Only the proxy should be reachable from
+outside; keep the Node port private.
+
 ## Tech
 
 - Vanilla **TypeScript** + **HTML5 Canvas**, bundled with **Vite** — no game

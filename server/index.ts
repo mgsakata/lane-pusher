@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, dbPath, volumeDir, type ScoreRow, type SessionRow } from './db';
+import { clientKey, TRUSTED_PROXIES } from './clientIp';
 import { decryptPayload, makeSessionKey } from './crypto';
+import { rateLimit } from './rateLimit';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(here, '..', 'dist');
@@ -30,29 +32,14 @@ function utcDayId(ts = Date.now()): number {
 }
 
 const app = express();
+app.set('trust proxy', TRUSTED_PROXIES);
 app.use(express.json({ limit: '8kb' }));
-
-// ------------------------------------------------------------ rate limiting
-
-const hits = new Map<string, number[]>();
-
-function rateLimit(bucket: string, max: number, windowMs: number): boolean {
-  const now = Date.now();
-  const recent = (hits.get(bucket) ?? []).filter((t) => now - t < windowMs);
-  recent.push(now);
-  hits.set(bucket, recent);
-  return recent.length <= max;
-}
-
-function clientIp(req: express.Request): string {
-  return req.ip ?? req.socket.remoteAddress ?? 'unknown';
-}
 
 // ------------------------------------------------------------------- routes
 
 /** Start a game session: mint a single-use key the client encrypts its score with. */
 app.post('/api/session', (req, res) => {
-  if (!rateLimit(`session:${clientIp(req)}`, 40, 60_000)) {
+  if (!rateLimit(`session:${clientKey(req)}`, 40)) {
     return res.status(429).json({ error: 'slow down' });
   }
   db.prepare('DELETE FROM sessions WHERE issued < ?').run(
@@ -140,7 +127,7 @@ app.get('/api/scores', (req, res) => {
 
 /** Submit an encrypted score bound to a session. */
 app.post('/api/scores', (req, res) => {
-  if (!rateLimit(`submit:${clientIp(req)}`, 15, 60_000)) {
+  if (!rateLimit(`submit:${clientKey(req)}`, 15)) {
     return res.status(429).json({ error: 'slow down' });
   }
 
