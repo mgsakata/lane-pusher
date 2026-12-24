@@ -18,6 +18,7 @@ a 502 on its own addresses only:
 | Address | Container |
 |---|---|
 | `lanepusher.artificiallysmart.com` | `lane-pusher-web:8787` |
+| `learnme.artificiallysmart.com` | `learnme-web:8000` |
 | `artificiallysmart.com/godzilla/`, `/biosphere/`, `/dogs/`, `/snowflakes/` | `claudetestapp-web:8000` |
 | everything else on `artificiallysmart.com` | `artificiallysmart-web:80` |
 
