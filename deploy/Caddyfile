@@ -1,6 +1,10 @@
 # Routing for all of artificiallysmart.com. Every project shares the one address,
-# so they share this one site block. Copy it into the server's Caddy sites folder
+# so they share one site block. Copy this file into the server's Caddy sites folder
 # and reload Caddy, which issues the certificate and redirects plain http.
+
+www.artificiallysmart.com {
+	redir https://artificiallysmart.com{uri} permanent
+}
 
 artificiallysmart.com {
 	encode zstd gzip
