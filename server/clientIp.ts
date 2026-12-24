@@ -9,18 +9,9 @@ import type { Request } from 'express';
  */
 export const TRUSTED_PROXIES = ['loopback', 'linklocal', 'uniquelocal'];
 
-/**
- * Railway's edge isn't on a private range, and it may add a CDN hop to
- * X-Forwarded-For. It does overwrite X-Real-IP on every request, and nothing
- * can reach the app around it. Anywhere else that header is player-controlled.
- */
-const onRailway = Boolean(process.env.RAILWAY_ENVIRONMENT_NAME);
-
 /** The key to rate-limit a request by: one per player's connection. */
-export function clientKey(req: Request, trustRealIp = onRailway): string {
-  const realIp = trustRealIp ? req.get('x-real-ip')?.trim() : undefined;
-  const candidates = [realIp, req.ip, req.socket.remoteAddress];
-  const ip = candidates.find((c) => c && isIP(c));
+export function clientKey(req: Request): string {
+  const ip = [req.ip, req.socket.remoteAddress].find((c) => c && isIP(c));
   return ip ? networkOf(ip) : 'unknown';
 }
 

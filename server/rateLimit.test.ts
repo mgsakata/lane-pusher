@@ -14,11 +14,11 @@ afterEach(() => {
 /** The key a request gets; the test itself plays the proxy, over loopback. */
 async function keyFor(
   headers: Record<string, string>,
-  { trusted = TRUSTED_PROXIES, railway = false } = {},
+  trusted = TRUSTED_PROXIES,
 ): Promise<string> {
   const app = express();
   app.set('trust proxy', trusted);
-  app.get('/', (req, res) => void res.send(clientKey(req, railway)));
+  app.get('/', (req, res) => void res.send(clientKey(req)));
   const listening = app.listen(0, '127.0.0.1');
   server = listening;
   await new Promise((resolve) => listening.once('listening', resolve));
@@ -38,13 +38,7 @@ describe('clientKey', () => {
 
   it('ignores forwarded headers from a peer that is not a trusted proxy', async () => {
     const headers = { 'x-forwarded-for': '1.2.3.4', 'x-real-ip': '1.2.3.4' };
-    expect(await keyFor(headers, { trusted: ['10.0.0.0/8'] })).toBe('127.0.0.1');
-  });
-
-  it('believes X-Real-IP only on Railway', async () => {
-    const headers = { 'x-real-ip': '203.0.113.9', 'x-forwarded-for': '203.0.113.1' };
-    expect(await keyFor(headers, { railway: true })).toBe('203.0.113.9');
-    expect(await keyFor(headers)).toBe('203.0.113.1');
+    expect(await keyFor(headers, ['10.0.0.0/8'])).toBe('127.0.0.1');
   });
 
   it('falls back to the peer when the forwarded value is not an address', async () => {

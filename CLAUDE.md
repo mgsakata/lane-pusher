@@ -48,8 +48,7 @@ escalating waves and bosses. Backed by a small global leaderboard service.
   deters casual tampering only — the client holds the key. The real fix, if it
   ever matters, is server-side replay validation using the deterministic sim.
 - **`npm start` does not build.** On a host, build and start are separate steps;
-  `railway.json` wires the build step plus an `/api/health` healthcheck so a
-  booting container isn't killed early.
+  `/api/health` is there for a healthcheck.
 - The leaderboard is one SQLite file, written next to the code by default, which
   **is wiped on every deploy** on an ephemeral filesystem. Point `LEADERBOARD_DB`
   at persistent storage in production; the `-wal`/`-shm` siblings follow it.
