@@ -96,11 +96,11 @@ That works with no setup behind a reverse proxy such as Caddy on the same machin
 or private network. Only the proxy should be reachable from outside; keep the
 Node port private.
 
-### Running under a path
+### Hosting address
 
-The game is set up to run at `artificiallysmart.com/lanepusher/`. Its build uses
-relative URLs, so it also works at the root of a domain or under another path.
-The proxy strips the path, and the page's address must end in a slash.
+The game is hosted at `lanepusher.artificiallysmart.com`. Its build uses relative
+URLs, so it also works under a path, as long as the proxy strips the path and the
+page's address ends in a slash.
 
 See [docs/DEPLOY.md](docs/DEPLOY.md) for the server setup.
 
