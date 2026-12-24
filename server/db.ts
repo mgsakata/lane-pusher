@@ -5,20 +5,12 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// Where the SQLite file lives, in order of preference:
-//   1. LEADERBOARD_DB, if set explicitly.
-//   2. A Railway volume: Railway injects RAILWAY_VOLUME_MOUNT_PATH whenever a
-//      volume is attached, so once you add one the DB lands on it automatically
-//      — no extra env var needed.
-//   3. Beside the code (ephemeral: wiped on every redeploy). Local-dev default.
-export const volumeDir = process.env.RAILWAY_VOLUME_MOUNT_PATH || null;
+// Beside the code by default, which suits local dev. In production set
+// LEADERBOARD_DB to a file on storage that outlives a release.
 export const dbPath =
-  process.env.LEADERBOARD_DB ||
-  (volumeDir
-    ? path.join(volumeDir, 'leaderboard.db')
-    : path.join(here, '..', 'leaderboard.db'));
+  process.env.LEADERBOARD_DB || path.join(here, '..', 'leaderboard.db');
 
-// Ensure the directory exists (a fresh volume mount may be empty).
+// Ensure the directory exists (fresh storage may be empty).
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 console.log(`leaderboard db: ${dbPath}`);
 

@@ -3,13 +3,14 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db, dbPath, volumeDir, type ScoreRow, type SessionRow } from './db';
+import { db, dbPath, type ScoreRow, type SessionRow } from './db';
 import { clientKey, TRUSTED_PROXIES } from './clientIp';
 import { decryptPayload, makeSessionKey } from './crypto';
 import { rateLimit } from './rateLimit';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.join(here, '..', 'dist');
+const appDir = path.join(here, '..');
+const distDir = path.join(appDir, 'dist');
 const startedAt = Date.now();
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -58,17 +59,14 @@ app.post('/api/session', (req, res) => {
 
 /**
  * Health/diagnostics: confirms the API is up and, crucially, reports the DB
- * path and row count so you can verify persistence is live on a mounted volume
- * (the path should be under your volume, and the count should survive a deploy).
+ * path and row count so you can verify scores persist (the path should be outside
+ * the app folder, and the count should survive a deploy).
  */
 app.get('/api/health', (_req, res) => {
   const { n } = db.prepare('SELECT COUNT(*) AS n FROM scores').get() as { n: number };
 
-  // Persistent when the DB lives on the attached volume, else fall back to
-  // recognizing common volume roots by path.
-  const persistent = volumeDir
-    ? dbPath.startsWith(volumeDir)
-    : /^(\/data|\/mnt|\/var\/data)\b/.test(dbPath);
+  // A database inside the app's own folder is lost when a release replaces it.
+  const persistent = path.relative(appDir, dbPath).startsWith('..');
 
   // Probe the DB directory so a permission/mount problem is obvious.
   const dbDir = path.dirname(dbPath);
@@ -86,22 +84,9 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     // Bump when the health shape changes, so a stale deploy is obvious.
-    healthVersion: 3,
+    healthVersion: 4,
     persistent,
     db: { path: dbPath, dirExists, dirWritable, fileExists, fileBytes, scores: n },
-    // Raw resolution inputs. These are non-secret Railway system values (paths,
-    // names, commit sha) — safe to echo, and exactly what's needed to see why
-    // the DB path resolved the way it did.
-    config: {
-      LEADERBOARD_DB: process.env.LEADERBOARD_DB ?? null,
-      RAILWAY_VOLUME_MOUNT_PATH: process.env.RAILWAY_VOLUME_MOUNT_PATH ?? null,
-      RAILWAY_VOLUME_NAME: process.env.RAILWAY_VOLUME_NAME ?? null,
-    },
-    deploy: {
-      commit: process.env.RAILWAY_GIT_COMMIT_SHA ?? null,
-      environment: process.env.RAILWAY_ENVIRONMENT_NAME ?? null,
-      service: process.env.RAILWAY_SERVICE_NAME ?? null,
-    },
     uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
   });
 });
